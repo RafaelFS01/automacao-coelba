@@ -11,8 +11,9 @@
   },
   "dependencies": {
     "@neoenergia/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.49.1",
     "dotenv": "^16.4.7",
-    "playwright": "^1.49.1"
+    "patchright": "^1.49.1"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
