@@ -404,8 +404,10 @@ export async function runScraperJob(config: ScraperConfig) {
         .upload(filename, screenshotBuffer, { contentType: 'image/png', upsert: true });
 
       if (!uploadErr) {
-        const { data: urlData } = supabase.storage.from('scraper-screenshots').getPublicUrl(filename);
-        screenshotUrl = urlData.publicUrl;
+        // Bucket is private: store object path and generate signed URLs on demand in apps/web
+        screenshotUrl = filename;
+      } else {
+        console.warn('[supabase] Failed to upload error screenshot:', uploadErr.message);
       }
     }
 

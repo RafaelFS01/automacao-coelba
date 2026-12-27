@@ -5,7 +5,10 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "worker:dev": "pnpm --filter @neoenergia/worker dev"
+    "worker:dev": "pnpm --filter @neoenergia/worker dev",
+    "worker:scrape": "pnpm --filter @neoenergia/worker scrape",
+    "worker:billing": "pnpm --filter @neoenergia/worker billing",
+    "web:dev": "pnpm --filter @neoenergia/web dev"
   },
   "devDependencies": {
     "turbo": "^2.3.3",

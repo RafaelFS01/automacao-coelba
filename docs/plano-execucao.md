@@ -15,19 +15,20 @@ Este documento acompanha o desenvolvimento do monorepo **Neoenergia Manager** (`
 - [x] Implementar `packages/shared/src/crypto.ts` (AES-256-GCM) e `packages/shared/src/billing.ts`
 - [x] Conectar `apps/worker` ao Supabase (credenciais criptografadas, upsert de UCs, upsert de leituras e log com upload de screenshot)
 - [ ] Executar `supabase/schema.sql` no projeto Supabase, criar bucket privado `scraper-screenshots` e validar primeira gravação real
-- [ ] Ajustar `scraper.job.ts` para usar URL assinada (`createSignedUrl`) ou salvar apenas o path do screenshot (bucket privado)
+- [x] Ajustar `scraper.job.ts` para salvar apenas o path do screenshot (bucket privado) e gerar URL assinada sob demanda via `/api/screenshots`
 
-## Sprint 3 — Painel Web (Pendente)
-- [ ] Criar `apps/web` com Next.js 15 (App Router), Tailwind CSS, shadcn/ui e Supabase Auth
-- [ ] Implementar tela `/login`
-- [ ] Implementar tela `/config` (credenciais criptografadas, tarifa padrão, dia de envio, remetente e logs do scraper)
-- [ ] Implementar tela `/ucs` (listagem, switch de envio ativo e modal/drawer de edição)
-- [ ] Implementar tela `/` (Dashboard com KPIs, gráfico Recharts, últimos e-mails e botão "Sincronizar Agora")
-- [ ] Conectar `/api/config` e `/api/sync` ao endpoint HTTP do `apps/worker` (`WORKER_WEBHOOK_SECRET`)
+## Sprint 3 — Painel Web (Implementada — pendente validação com Supabase)
+- [x] Criar `apps/web` com Next.js 15 (App Router), Tailwind CSS, Recharts e Supabase Auth
+- [x] Implementar tela `/login`
+- [x] Implementar tela `/config` (credenciais criptografadas, tarifa padrão, dia de envio, remetente e logs do scraper com URL assinada)
+- [x] Implementar tela `/ucs` (listagem, switch de envio ativo e modal de edição)
+- [x] Implementar tela `/` (Dashboard com KPIs, gráfico Recharts, últimos e-mails e botão "Sincronizar Agora")
+- [x] Conectar `/api/config` e `/api/sync` ao endpoint HTTP do `apps/worker` (`WORKER_WEBHOOK_SECRET`)
 
-## Sprint 4 — E-mails, Cron e Deploy (Pendente)
-- [ ] Implementar `apps/worker/src/jobs/billing.job.ts` com integração Resend e idempotência
-- [ ] Implementar `apps/worker/src/server.ts` (Express/Fastify leve para trigger manual)
-- [ ] Implementar tela `/emails` (editor de template HTML com variáveis, envio de teste e histórico com reenvio)
-- [ ] Configurar agendamentos `node-cron` em `apps/worker/src/index.ts` (scraper e cobrança)
-- [ ] Configurar `apps/worker/Dockerfile` com `xvfb-run` + `HEADLESS=false` e preparar deploy (`apps/web` na Vercel, `apps/worker` no Railway/Render)
+## Sprint 4 — E-mails, Cron e Deploy (Implementada — pendente contas e deploy)
+- [x] Implementar `apps/worker/src/jobs/billing.job.ts` com integração Resend e idempotência
+- [x] Implementar `apps/worker/src/server.ts` (Express leve para trigger manual, reenvio e teste)
+- [x] Implementar tela `/emails` (editor de template HTML com variáveis, preview, envio de teste e histórico com reenvio)
+- [x] Configurar agendamentos `node-cron` em `apps/worker/src/index.ts` (scraper e cobrança)
+- [x] Configurar `apps/worker/Dockerfile` com `xvfb-run` + `HEADLESS=false`
+- [ ] Realizar deploy (`apps/web` na Vercel, `apps/worker` no Railway/Render)

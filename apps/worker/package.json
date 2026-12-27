@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx src/index.ts",
+    "scrape": "tsx src/index.ts --scrape-only",
+    "billing": "tsx src/index.ts --billing-only",
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "start": "node dist/index.js"
@@ -13,10 +15,17 @@
     "@neoenergia/shared": "workspace:*",
     "@supabase/supabase-js": "^2.49.1",
     "dotenv": "^16.4.7",
-    "patchright": "^1.49.1"
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.16",
+    "patchright": "^1.49.1",
+    "resend": "^4.1.2"
   },
   "devDependencies": {
+    "@types/express": "^5.0.0",
     "@types/node": "^22.10.2",
+    "@types/node-cron": "^3.0.11",
+    "@types/nodemailer": "^6.4.17",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

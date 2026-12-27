@@ -1,49 +1,72 @@
 import 'dotenv/config';
-import { decrypt } from '@neoenergia/shared';
-import { runScraperJob } from './jobs/scraper.job.js';
-import { getSupabaseClient } from './lib/supabase.js';
+import cron from 'node-cron';
+import { runBillingJob } from './jobs/billing.job.js';
+import { startServer, triggerScraperSafely } from './server.js';
 
-async function resolveCredentials(): Promise<{ doc: string; pass: string; state: string }> {
-  const supabase = getSupabaseClient();
-  const encryptionKey = process.env.ENCRYPTION_KEY;
-  const fallbackState = process.env.NEOENERGIA_STATE || 'Bahia';
-
-  if (supabase && encryptionKey) {
-    const { data, error } = await supabase
-      .from('configuracoes_sistema')
-      .select('neoenergia_documento_enc, neoenergia_senha_enc, estado_padrao')
-      .eq('id', 1)
-      .maybeSingle();
-
-    if (!error && data?.neoenergia_documento_enc && data?.neoenergia_senha_enc) {
-      return {
-        doc: decrypt(data.neoenergia_documento_enc, encryptionKey),
-        pass: decrypt(data.neoenergia_senha_enc, encryptionKey),
-        state: data.estado_padrao || fallbackState,
-      };
-    }
+function registerCronJobs() {
+  const enableCron = process.env.ENABLE_CRON !== 'false';
+  if (!enableCron) {
+    console.log('[cron] Disabled via ENABLE_CRON=false');
+    return;
   }
 
-  const doc = process.env.NEOENERGIA_DOC;
-  const pass = process.env.NEOENERGIA_PASS;
+  const timezone = process.env.CRON_TZ || 'America/Bahia';
+  const scraperCron = process.env.SCRAPER_CRON || '0 6 * * *';
+  const billingCron = process.env.BILLING_CRON || '0 8 * * *';
 
-  if (!doc || !pass) {
-    throw new Error('Missing Neoenergia credentials in configuracoes_sistema and .env');
+  if (cron.validate(scraperCron)) {
+    cron.schedule(
+      scraperCron,
+      () => {
+        console.log('[cron] Triggering scheduled scraper run...');
+        triggerScraperSafely().catch((err) => {
+          console.error('[cron] Scheduled scraper failed:', err);
+        });
+      },
+      { timezone }
+    );
+    console.log(`[cron] Scraper scheduled: "${scraperCron}" (${timezone})`);
+  } else {
+    console.warn(`[cron] Invalid SCRAPER_CRON expression: ${scraperCron}`);
   }
 
-  return { doc, pass, state: fallbackState };
+  if (cron.validate(billingCron)) {
+    cron.schedule(
+      billingCron,
+      () => {
+        console.log('[cron] Triggering scheduled billing run...');
+        runBillingJob()
+          .then((res) => console.log('[cron] Billing finished:', JSON.stringify(res)))
+          .catch((err) => console.error('[cron] Scheduled billing failed:', err));
+      },
+      { timezone }
+    );
+    console.log(`[cron] Billing scheduled: "${billingCron}" (${timezone})`);
+  } else {
+    console.warn(`[cron] Invalid BILLING_CRON expression: ${billingCron}`);
+  }
 }
 
 async function main() {
-  const headless = process.env.HEADLESS !== 'false';
-  const { doc, pass, state } = await resolveCredentials();
+  const args = new Set(process.argv.slice(2));
 
-  console.log(`Starting Neoenergia scraper (headless=${headless}, state=${state})...`);
-  const result = await runScraperJob({ doc, pass, state, headless });
-  console.log('Scraper finished:', JSON.stringify(result, null, 2));
+  if (args.has('--scrape-only')) {
+    const outcome = await triggerScraperSafely();
+    console.log('Scraper finished:', JSON.stringify(outcome, null, 2));
+    return;
+  }
+
+  if (args.has('--billing-only')) {
+    const result = await runBillingJob({ ignoreDayCheck: args.has('--ignore-day') });
+    console.log('Billing finished:', JSON.stringify(result, null, 2));
+    return;
+  }
+
+  startServer();
+  registerCronJobs();
 }
 
 main().catch((err) => {
-  console.error('Scraper failed:', err);
+  console.error('Worker failed:', err);
   process.exit(1);
 });
