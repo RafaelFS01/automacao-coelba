@@ -1,6 +1,5 @@
 FROM node:22-bookworm-slim
 
-ENV NODE_ENV=production
 ENV HEADLESS=false
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 
@@ -43,7 +42,7 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json tsconfig.base.json turbo.js
 COPY packages/shared/package.json ./packages/shared/package.json
 COPY apps/worker/package.json ./apps/worker/package.json
 
-RUN pnpm install --frozen-lockfile --filter @neoenergia/worker...
+RUN pnpm install --prod=false --frozen-lockfile --filter @neoenergia/worker...
 
 # Copy source code and compile
 COPY packages/shared ./packages/shared
@@ -51,6 +50,7 @@ COPY apps/worker ./apps/worker
 
 RUN pnpm --filter @neoenergia/shared build && pnpm --filter @neoenergia/worker build
 
+ENV NODE_ENV=production
 WORKDIR /app/apps/worker
 EXPOSE 3001
 
