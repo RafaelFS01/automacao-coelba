@@ -55,4 +55,4 @@ ENV NODE_ENV=production
 WORKDIR /app/apps/worker
 EXPOSE 3001
 
-CMD ["xvfb-run", "--auto-servernum", "--server-args=-screen 0 1366x768x24", "node", "dist/index.js"]
+CMD ["sh", "-c", "rm -f /tmp/.X99-lock && Xvfb :99 -screen 0 1366x768x24 -nolisten tcp -ac >/tmp/xvfb.log 2>&1 & export DISPLAY=:99; exec node dist/index.js"]
