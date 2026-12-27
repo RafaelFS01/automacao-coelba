@@ -6,6 +6,7 @@ import type { LogExecucaoScraper } from '@neoenergia/shared/types';
 import { AppShell } from '@/components/AppShell';
 import { Badge } from '@/components/ui/Badge';
 import { Pagination, type PaginationInfo } from '@/components/ui/Pagination';
+import { MobileCardsSkeleton, Skeleton, TableRowsSkeleton } from '@/components/ui/Skeleton';
 import { formatDateTimeBr } from '@/lib/utils';
 
 export default function ConfigPage() {
@@ -148,6 +149,16 @@ export default function ConfigPage() {
           )}
         </div>
 
+        {loadingConfig ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="space-y-1.5">
+                <Skeleton className="h-3 w-36" />
+                <Skeleton className="h-9 w-full rounded-lg" />
+              </div>
+            ))}
+          </div>
+        ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
@@ -225,6 +236,7 @@ export default function ConfigPage() {
             />
           </div>
         </div>
+        )}
 
         <div className="mt-5 flex justify-end">
           <button
@@ -249,9 +261,7 @@ export default function ConfigPage() {
         {/* Mobile Cards */}
         <div className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
           {loadingLogs ? (
-            <div className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              Carregando logs...
-            </div>
+            <MobileCardsSkeleton count={3} />
           ) : logs.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Nenhuma execução registrada ainda.
@@ -313,11 +323,7 @@ export default function ConfigPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loadingLogs ? (
-                <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-                    Carregando logs...
-                  </td>
-                </tr>
+                <TableRowsSkeleton rows={5} columns={5} />
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">

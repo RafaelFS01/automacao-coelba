@@ -7,6 +7,7 @@ import type { LogEnvioEmail } from '@neoenergia/shared/types';
 import { AppShell } from '@/components/AppShell';
 import { Badge } from '@/components/ui/Badge';
 import { Pagination, type PaginationInfo } from '@/components/ui/Pagination';
+import { MobileCardsSkeleton, Skeleton, TableRowsSkeleton } from '@/components/ui/Skeleton';
 import { formatBrl, formatDateTimeBr } from '@/lib/utils';
 
 const VARIABLES = [
@@ -177,7 +178,29 @@ export default function EmailsPage() {
             Editor de Template
           </h2>
 
-          <div className="mb-4">
+          {loadingConfig ? (
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Skeleton className="h-3 w-16" />
+                <Skeleton className="h-9 w-full rounded-lg" />
+              </div>
+              <div className="space-y-1.5">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-44 w-full rounded-lg" />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <Skeleton key={i} className="h-6 w-24 rounded-md" />
+                ))}
+              </div>
+              <div className="flex justify-between pt-2">
+                <Skeleton className="h-9 w-36 rounded-lg" />
+                <Skeleton className="h-9 w-48 rounded-lg" />
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="mb-4">
             <label className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-300">
               Assunto
             </label>
@@ -253,22 +276,35 @@ export default function EmailsPage() {
               </button>
             </div>
           </div>
+            </>
+          )}
         </div>
 
         <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-slate-100">
             Pré-visualização (Dados Fictícios)
           </h2>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-            <p className="mb-3 border-b border-slate-200 pb-2 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-              <span className="font-semibold text-slate-800 dark:text-slate-200">Assunto:</span>{' '}
-              {previewSubject || '-'}
-            </p>
-            <div
-              className="prose prose-sm max-w-none text-slate-800 dark:text-slate-200"
-              dangerouslySetInnerHTML={{ __html: previewHtml }}
-            />
-          </div>
+          {loadingConfig ? (
+            <div className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
+              <Skeleton className="h-4 w-3/4" />
+              <div className="border-t border-slate-200 pt-3 dark:border-slate-800 space-y-2">
+                <Skeleton className="h-3.5 w-full" />
+                <Skeleton className="h-3.5 w-5/6" />
+                <Skeleton className="h-3.5 w-2/3" />
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
+              <p className="mb-3 border-b border-slate-200 pb-2 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
+                <span className="font-semibold text-slate-800 dark:text-slate-200">Assunto:</span>{' '}
+                {previewSubject || '-'}
+              </p>
+              <div
+                className="prose prose-sm max-w-none text-slate-800 dark:text-slate-200"
+                dangerouslySetInnerHTML={{ __html: previewHtml }}
+              />
+            </div>
+          )}
         </div>
       </div>
 
@@ -283,9 +319,7 @@ export default function EmailsPage() {
         {/* Mobile Cards */}
         <div className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
           {loadingLogs ? (
-            <div className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              Carregando histórico...
-            </div>
+            <MobileCardsSkeleton count={3} />
           ) : logs.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Nenhum envio registrado ainda.
@@ -348,11 +382,7 @@ export default function EmailsPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loadingLogs ? (
-                <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-                    Carregando histórico...
-                  </td>
-                </tr>
+                <TableRowsSkeleton rows={5} columns={7} />
               ) : logs.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">

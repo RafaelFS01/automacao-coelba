@@ -7,6 +7,7 @@ import { AppShell } from '@/components/AppShell';
 import { Badge } from '@/components/ui/Badge';
 import { Switch } from '@/components/ui/Switch';
 import { Pagination, type PaginationInfo } from '@/components/ui/Pagination';
+import { MobileCardsSkeleton, TableRowsSkeleton } from '@/components/ui/Skeleton';
 import { createClient } from '@/lib/supabase/client';
 
 const BILLING_MODE_LABELS: Record<BillingMode, string> = {
@@ -150,9 +151,7 @@ export default function UcsPage() {
         {/* Mobile Card View (no horizontal scroll) */}
         <div className="divide-y divide-slate-100 dark:divide-slate-800 md:hidden">
           {loading ? (
-            <div className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              Carregando unidades...
-            </div>
+            <MobileCardsSkeleton count={4} />
           ) : units.length === 0 ? (
             <div className="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
               Nenhuma unidade encontrada.
@@ -234,11 +233,7 @@ export default function UcsPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
-                    Carregando unidades...
-                  </td>
-                </tr>
+                <TableRowsSkeleton rows={5} columns={6} />
               ) : units.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-8 text-center text-slate-500 dark:text-slate-400">
