@@ -1,5 +1,11 @@
 import { Zap, Activity, Mail, Gauge } from 'lucide-react';
-import { calculateBilling, type LeituraConsumo, type LogEnvioEmail, type LogExecucaoScraper, type UnidadeConsumidora } from '@neoenergia/shared';
+import {
+  calculateBilling,
+  type LeituraConsumo,
+  type LogEnvioEmail,
+  type LogExecucaoScraper,
+  type UnidadeConsumidora,
+} from '@neoenergia/shared';
 import { AppShell } from '@/components/AppShell';
 import { ConsumptionChart, type MonthlyConsumptionPoint } from '@/components/ConsumptionChart';
 import { SyncButton } from '@/components/SyncButton';
@@ -45,7 +51,10 @@ export default async function DashboardPage() {
     if (!latestByUc.has(r.uc_id)) {
       latestByUc.set(r.uc_id, r);
     }
-    monthlyTotals.set(r.mes_referencia, (monthlyTotals.get(r.mes_referencia) ?? 0) + Number(r.consumo_kwh));
+    monthlyTotals.set(
+      r.mes_referencia,
+      (monthlyTotals.get(r.mes_referencia) ?? 0) + Number(r.consumo_kwh)
+    );
   }
 
   let totalKwhLatest = 0;
@@ -81,8 +90,8 @@ export default async function DashboardPage() {
     <AppShell>
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="text-2xl font-semibold text-slate-900 dark:text-slate-100">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Visão geral do consumo, faturamento estimado e execuções do scraper.
           </p>
         </div>
@@ -91,40 +100,46 @@ export default async function DashboardPage() {
 
       {/* KPIs */}
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-sm font-medium">UCs Ativas / Total</span>
-            <Zap className="h-4 w-4 text-emerald-600" />
+            <Zap className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">
-            {activeUnits.length} <span className="text-base font-normal text-slate-400">/ {units.length}</span>
+          <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {activeUnits.length}{' '}
+            <span className="text-base font-normal text-slate-400 dark:text-slate-500">
+              / {units.length}
+            </span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-sm font-medium">Consumo Última Leitura</span>
-            <Gauge className="h-4 w-4 text-emerald-600" />
+            <Gauge className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">
-            {formatNumberPtBr(totalKwhLatest)} <span className="text-sm font-normal text-slate-500">kWh</span>
+          <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {formatNumberPtBr(totalKwhLatest)}{' '}
+            <span className="text-sm font-normal text-slate-500 dark:text-slate-400">kWh</span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-sm font-medium">Faturamento Estimado</span>
-            <Activity className="h-4 w-4 text-emerald-600" />
+            <Activity className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <p className="mt-2 text-2xl font-semibold text-slate-900">{formatBrl(totalEstimatedBilling)}</p>
+          <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
+            {formatBrl(totalEstimatedBilling)}
+          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-slate-500">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
             <span className="text-sm font-medium">Último Scraper</span>
-            <Mail className="h-4 w-4 text-emerald-600" />
+            <Mail className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
           </div>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="mt-2 flex flex-wrap items-center gap-2">
             {lastRun ? (
               <>
                 <Badge
@@ -138,10 +153,12 @@ export default async function DashboardPage() {
                 >
                   {lastRun.status}
                 </Badge>
-                <span className="text-xs text-slate-500">{formatDateTimeBr(lastRun.iniciado_em)}</span>
+                <span className="text-xs text-slate-500 dark:text-slate-400">
+                  {formatDateTimeBr(lastRun.iniciado_em)}
+                </span>
               </>
             ) : (
-              <span className="text-sm text-slate-500">Sem execuções</span>
+              <span className="text-sm text-slate-500 dark:text-slate-400">Sem execuções</span>
             )}
           </div>
         </div>
@@ -149,27 +166,33 @@ export default async function DashboardPage() {
 
       {/* Chart + Recent Emails */}
       <div className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-2">
-          <h2 className="mb-4 text-base font-semibold text-slate-900">Consumo Mensal Consolidado (kWh)</h2>
+        <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+          <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-slate-100">
+            Consumo Mensal Consolidado (kWh)
+          </h2>
           <ConsumptionChart data={chartData} />
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Últimos E-mails</h2>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Últimos E-mails
+            </h2>
             <Badge variant="neutral">{emailsSentCount} enviados</Badge>
           </div>
           {recentEmails.length === 0 ? (
-            <p className="text-sm text-slate-500">Nenhum e-mail registrado ainda.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Nenhum e-mail registrado ainda.
+            </p>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {recentEmails.map((log) => (
                 <li key={log.id} className="flex items-start justify-between gap-2 py-3 text-sm">
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-slate-800">
+                    <p className="truncate font-medium text-slate-800 dark:text-slate-200">
                       {log.unidades_consumidoras?.numero_uc ?? log.destinatario}
                     </p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="truncate text-xs text-slate-500 dark:text-slate-400">
                       {log.mes_referencia} • {formatBrl(log.valor_cobrado)}
                     </p>
                   </div>

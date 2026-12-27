@@ -26,7 +26,7 @@ export function SyncButton() {
   }
 
   return (
-    <div className="flex flex-col items-end gap-1.5">
+    <div className="flex flex-col items-start gap-1.5 sm:items-end">
       <button
         type="button"
         onClick={handleSync}
@@ -38,7 +38,11 @@ export function SyncButton() {
       </button>
       {feedback && (
         <span
-          className={`text-xs ${feedback.type === 'ok' ? 'text-emerald-700' : 'text-rose-600'}`}
+          className={`text-xs ${
+            feedback.type === 'ok'
+              ? 'text-emerald-700 dark:text-emerald-400'
+              : 'text-rose-600 dark:text-rose-400'
+          }`}
         >
           {feedback.msg}
         </span>
