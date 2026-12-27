@@ -52,12 +52,24 @@ function toIsoDate(dateStr: string | null | undefined): string | null {
   return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
 }
 
+function parseDaysBetween(startBr: string | null | undefined, endBr: string | null | undefined): number | null {
+  const startIso = toIsoDate(startBr);
+  const endIso = toIsoDate(endBr);
+  if (!startIso || !endIso) return null;
+  const diffMs = new Date(endIso).getTime() - new Date(startIso).getTime();
+  const days = Math.round(diffMs / (1000 * 60 * 60 * 24));
+  return days > 0 ? days : null;
+}
+
 function parseConsumosPayload(
   numeroUc: string,
   consumosPayload: { historicoConsumo?: Array<Record<string, unknown>> },
   faturasPayload?: { faturas?: Array<Record<string, unknown>> } | null
 ): ScrapedConsumptionReading[] {
-  const list = consumosPayload.historicoConsumo ?? [];
+  const list = [...(consumosPayload.historicoConsumo ?? [])]
+    .filter((item) => typeof item.mesReferencia === 'string')
+    .sort((a, b) => toYearMonth(String(b.mesReferencia)).localeCompare(toYearMonth(String(a.mesReferencia))));
+
   const faturasMap = new Map<string, { valor: number; vencimento: string | null }>();
 
   for (const fat of faturasPayload?.faturas ?? []) {
@@ -70,31 +82,48 @@ function parseConsumosPayload(
     }
   }
 
-  return list
-    .filter((item) => typeof item.mesReferencia === 'string')
-    .map((item) => {
-      const mesRef = toYearMonth(String(item.mesReferencia));
-      const faturaComplemento = faturasMap.get(mesRef);
-      const valorFatura =
-        item.valorFatura !== undefined && item.valorFatura !== null
-          ? parsePtBrNumber(String(item.valorFatura))
-          : (faturaComplemento?.valor ?? null);
+  return list.map((item, idx) => {
+    const mesRef = toYearMonth(String(item.mesReferencia));
+    const faturaComplemento = faturasMap.get(mesRef);
+    const valorFatura =
+      item.valorFatura !== undefined && item.valorFatura !== null
+        ? parsePtBrNumber(String(item.valorFatura))
+        : (faturaComplemento?.valor ?? null);
 
-      return {
-        numero_uc: numeroUc,
-        mes_referencia: mesRef,
-        consumo_kwh: parsePtBrNumber(item.consumoKw as string | number | null | undefined),
-        media_diaria_kwh:
-          item.mediadiaria !== undefined && item.mediadiaria !== null
-            ? Number.parseFloat(String(item.mediadiaria)) || 0
-            : null,
-        valor_fatura_real: valorFatura,
-        vencimento_fatura:
-          toIsoDate(typeof item.dataVencimento === 'string' ? item.dataVencimento : null) ??
-          faturaComplemento?.vencimento ??
-          null,
-      };
-    });
+    let consumoKwh = parsePtBrNumber(item.consumoKw as string | number | null | undefined);
+    let mediaDiariaKwh =
+      item.mediadiaria !== undefined && item.mediadiaria !== null
+        ? Number.parseFloat(String(item.mediadiaria)) || 0
+        : null;
+
+    // Fallback: when Neoenergia returns consumoKw = 0.00, compute consumption from meter readings (numeroLeitura)
+    if (consumoKwh === 0 && idx < list.length - 1) {
+      const currReading = parsePtBrNumber(item.numeroLeitura as string | number | null | undefined);
+      const prevReading = parsePtBrNumber(list[idx + 1].numeroLeitura as string | number | null | undefined);
+      if (currReading > 0 && prevReading > 0 && currReading >= prevReading) {
+        consumoKwh = Number((currReading - prevReading).toFixed(2));
+        const days = parseDaysBetween(
+          typeof item.dataInicioPeriodoCalc === 'string' ? item.dataInicioPeriodoCalc : null,
+          typeof item.dataFimPeriodoCalc === 'string' ? item.dataFimPeriodoCalc : null
+        );
+        if (days && (!mediaDiariaKwh || mediaDiariaKwh === 0)) {
+          mediaDiariaKwh = Number((consumoKwh / days).toFixed(2));
+        }
+      }
+    }
+
+    return {
+      numero_uc: numeroUc,
+      mes_referencia: mesRef,
+      consumo_kwh: consumoKwh,
+      media_diaria_kwh: mediaDiariaKwh,
+      valor_fatura_real: valorFatura,
+      vencimento_fatura:
+        toIsoDate(typeof item.dataVencimento === 'string' ? item.dataVencimento : null) ??
+        faturaComplemento?.vencimento ??
+        null,
+    };
+  });
 }
 
 function attachNetworkDebugListener(page: Page, ucNumber: string): () => void {
