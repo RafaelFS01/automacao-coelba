@@ -56,18 +56,34 @@ export function startServer() {
     });
   });
 
-  app.post('/sync', verifySecret, async (_req, res) => {
+  app.post('/sync', verifySecret, async (req, res) => {
     if (isScraperRunning) {
       res.status(409).json({ error: 'Scraper já está em execução.' });
       return;
     }
 
-    // Respond immediately and run scraper in background so web requests do not time out
-    res.status(202).json({ status: 'STARTED' });
+    const runAsync = req.query.async === 'true';
+    if (runAsync) {
+      res.status(202).json({ status: 'STARTED' });
+      triggerScraperSafely().catch((err) => {
+        console.error('[server] Background scraper failed:', err);
+      });
+      return;
+    }
 
-    triggerScraperSafely().catch((err) => {
-      console.error('[server] Background scraper failed:', err);
-    });
+    // Keep HTTP connection open until scraper completes so serverless hosts (Cloud Run)
+    // do not throttle CPU mid-execution.
+    try {
+      const outcome = await triggerScraperSafely();
+      if (outcome.alreadyRunning) {
+        res.status(409).json({ error: 'Scraper já está em execução.' });
+        return;
+      }
+      res.json({ status: 'SUCESSO', result: outcome.result });
+    } catch (err) {
+      console.error('[server] Scraper failed:', err);
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
   });
 
   app.post('/billing/run', verifySecret, async (req, res) => {
