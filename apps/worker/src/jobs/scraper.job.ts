@@ -189,10 +189,19 @@ async function loginAndSelectState(page: Page, config: ScraperConfig): Promise<v
   // Wait until the login modal closes and the authenticated header appears
   await page.locator('text=/Olá,/i').first().waitFor({ state: 'visible', timeout: 45000 });
   await waitForSpinner(page);
+
+  // Give the Angular router time to settle on selecionar-estado or meus-imoveis (important on slower 1-vCPU Cloud Run)
+  await page
+    .waitForURL(/#\/home\/(selecionar-estado|meus-imoveis)/, { timeout: 25000 })
+    .catch(() => {});
+  await waitForSpinner(page);
   console.log('[debug] URL after login:', page.url());
 
-  if (page.url().includes('selecionar-estado')) {
-    const stateOption = page.locator('mat-card.card-estado', { hasText: config.state }).first();
+  const stateOption = page.locator('mat-card.card-estado', { hasText: config.state }).first();
+  if (
+    page.url().includes('selecionar-estado') ||
+    (await stateOption.isVisible().catch(() => false))
+  ) {
     await stateOption.waitFor({ state: 'visible', timeout: 15000 });
     await stateOption.click();
     await page.waitForURL(/#\/home\/meus-imoveis/, { timeout: 30000 });
